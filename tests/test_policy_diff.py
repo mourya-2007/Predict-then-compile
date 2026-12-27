@@ -208,3 +208,42 @@ def test_cli_help_and_diff_help(capsys):
     diff_help = capsys.readouterr().out
     assert "old" in diff_help
     assert "new" in diff_help
+
+
+@pytest.mark.parametrize("output_args", [[], ["--json"]])
+@pytest.mark.parametrize("new_policy,expected_code,looser", [
+    ("enterprise-strict-demo", 1, 52),
+    ("illustrative-v1", 0, 0),
+])
+def test_fail_on_looser(output_args, new_policy, expected_code, looser):
+    result = _cli(
+        "illustrative-v1", new_policy,
+        "--fail-on-looser", *output_args,
+    )
+    assert result.returncode == expected_code
+    assert result.stderr == ""
+    if output_args:
+        assert json.loads(result.stdout)["looser"] == looser
+    else:
+        assert f"Looser: {looser}" in result.stdout
+
+
+@pytest.mark.parametrize("output_args", [[], ["--json"]])
+def test_fail_on_looser_invalid_policy(output_args):
+    result = _cli(
+        "illustrative-v1", "unknown-bundled-policy",
+        "--fail-on-looser", *output_args,
+    )
+    assert result.returncode == 2
+    assert result.stdout == ""
+    assert "new policy" in result.stderr
+
+
+def test_fail_on_looser_subcommand(capsys):
+    assert cli.main([
+        "diff", "illustrative-v1", "enterprise-strict-demo",
+        "--fail-on-looser", "--json",
+    ]) == 1
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    assert json.loads(captured.out)["looser"] == 52

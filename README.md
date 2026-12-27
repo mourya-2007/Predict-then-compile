@@ -228,6 +228,8 @@ predict-then-compile --severity 1 --domains "No Material Harm" --json
 
 ## Compare policies before deploying them
 
+Use `--fail-on-looser` in CI to reject policy changes that loosen any decision. The report is printed as usual (including with `--json`). The command exits 1 if any decision becomes looser, 0 otherwise, and 2 for policy load errors. Without the flag, exit codes are unchanged.
+
 The data-free policy diff compares final interventions under two bundled policies,
 or two local YAML/JSON policy files, using strict policy and risk-record validation.
 

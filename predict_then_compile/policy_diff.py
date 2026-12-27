@@ -133,6 +133,11 @@ def main(argv: list[str] | None = None) -> int:
         metavar="N",
         help="Show at most N example records per direction (default: 5; 0 hides examples).",
     )
+    parser.add_argument(
+        "--fail-on-looser",
+        action="store_true",
+        help="Exit with status 1 if any decision becomes looser.",
+    )
     args = parser.parse_args(argv)
     try:
         result = policy_diff(args.old, args.new, examples=args.examples)
@@ -161,6 +166,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Examples (up to {args.examples} per direction):")
             for example in result["examples"]:
                 print("  " + json.dumps(example, ensure_ascii=False))
+    if args.fail_on_looser and result["looser"] > 0:
+        return 1
     return 0
 
 
